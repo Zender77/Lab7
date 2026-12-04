@@ -25,7 +25,6 @@ namespace LibraryBlazorApp.Tests
         private string _tempDir = string.Empty;
         private FakeWebHostEnvironment _env = null!;
         private LibraryService _service = null!;
-git push
         [TestInitialize]
         public void Setup()
         {
