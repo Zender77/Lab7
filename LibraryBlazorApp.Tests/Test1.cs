@@ -62,7 +62,7 @@ namespace LibraryBlazorApp.Tests
         {
             _service.ReadBooks();
 
-            Assert.AreEqual(2, _service.Books.Count);
+            Assert.AreEqual(999, _service.Books.Count);
             Assert.AreEqual("The Hobbit", _service.Books[0].Title);
             Assert.AreEqual("Clean Code, A Handbook", _service.Books[1].Title);
         }
