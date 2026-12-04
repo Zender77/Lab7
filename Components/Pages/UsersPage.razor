@@ -1,0 +1,89 @@
+﻿@page "/users"
+@rendermode InteractiveServer
+@using LibraryBlazorApp.Models
+@using LibraryBlazorApp.Services
+@inject LibraryService LibraryService
+
+<h3>User Management</h3>
+
+<div class="card p-3 mb-4">
+    <h5>@(editingUser.Id == 0 ? "Add New User" : "Edit User")</h5>
+    <div class="row g-2">
+        <div class="col">
+            <input class="form-control" placeholder="Name" @bind="editingUser.Name" />
+        </div>
+        <div class="col">
+            <input class="form-control" placeholder="Email" @bind="editingUser.Email" />
+        </div>
+        <div class="col-auto">
+            @if (editingUser.Id == 0)
+            {
+                <button class="btn btn-primary" @onclick="SaveUser">Add</button>
+            }
+            else
+            {
+                <button class="btn btn-success me-1" @onclick="SaveUser">Update</button>
+                <button class="btn btn-secondary" @onclick="CancelEdit">Cancel</button>
+            }
+        </div>
+    </div>
+</div>
+
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var user in LibraryService.Users)
+        {
+            <tr>
+                <td>@user.Id</td>
+                <td>@user.Name</td>
+                <td>@user.Email</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-warning me-2" @onclick="() => StartEdit(user)">Edit</button>
+                    <button class="btn btn-sm btn-outline-danger" @onclick="() => LibraryService.DeleteUser(user.Id)">Delete</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private User editingUser = new();
+
+    private void StartEdit(User user)
+    {
+        editingUser = new User
+        {
+            Id = user.Id,
+            Name = user.Name,
+            Email = user.Email
+        };
+    }
+
+    private void CancelEdit()
+    {
+        editingUser = new();
+    }
+
+    private void SaveUser()
+    {
+        if (string.IsNullOrWhiteSpace(editingUser.Name)) return;
+
+        if (editingUser.Id == 0)
+        {
+            LibraryService.AddUser(editingUser);
+        }
+        else
+        {
+            LibraryService.EditUser(editingUser);
+        }
+        editingUser = new();
+    }
+}

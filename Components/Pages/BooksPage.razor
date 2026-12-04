@@ -1,0 +1,95 @@
+﻿@page "/books"
+@rendermode InteractiveServer
+@using LibraryBlazorApp.Models
+@using LibraryBlazorApp.Services
+@inject LibraryService LibraryService
+
+<h3>Book Management</h3>
+
+<div class="card p-3 mb-4">
+    <h5>@(editingBook.Id == 0 ? "Add New Book" : "Edit Book")</h5>
+    <div class="row g-2">
+        <div class="col">
+            <input class="form-control" placeholder="Title" @bind="editingBook.Title" />
+        </div>
+        <div class="col">
+            <input class="form-control" placeholder="Author" @bind="editingBook.Author" />
+        </div>
+        <div class="col-3">
+            <input class="form-control" placeholder="ISBN" @bind="editingBook.ISBN" />
+        </div>
+        <div class="col-auto">
+            @if (editingBook.Id == 0)
+            {
+                <button class="btn btn-primary" @onclick="SaveBook">Add</button>
+            }
+            else
+            {
+                <button class="btn btn-success me-1" @onclick="SaveBook">Update</button>
+                <button class="btn btn-secondary" @onclick="CancelEdit">Cancel</button>
+            }
+        </div>
+    </div>
+</div>
+
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Author</th>
+            <th>ISBN</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var book in LibraryService.Books)
+        {
+            <tr>
+                <td>@book.Id</td>
+                <td>@book.Title</td>
+                <td>@book.Author</td>
+                <td>@book.ISBN</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-warning me-2" @onclick="() => StartEdit(book)">Edit</button>
+                    <button class="btn btn-sm btn-outline-danger" @onclick="() => LibraryService.DeleteBook(book.Id)">Delete</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private Book editingBook = new();
+
+    private void StartEdit(Book book)
+    {
+        editingBook = new Book
+        {
+            Id = book.Id,
+            Title = book.Title,
+            Author = book.Author,
+            ISBN = book.ISBN
+        };
+    }
+
+    private void CancelEdit()
+    {
+        editingBook = new();
+    }
+
+    private void SaveBook()
+    {
+        if (string.IsNullOrWhiteSpace(editingBook.Title)) return;
+
+        if (editingBook.Id == 0)
+        {
+            LibraryService.AddBook(editingBook);
+        }
+        else
+        {
+            LibraryService.EditBook(editingBook);
+        }
+        editingBook = new();
+    }
+}

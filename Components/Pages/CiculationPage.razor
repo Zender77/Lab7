@@ -1,0 +1,117 @@
+﻿@page "/circulation"
+@rendermode InteractiveServer
+@using LibraryBlazorApp.Models
+@using LibraryBlazorApp.Services
+@inject LibraryService LibraryService
+
+<h3>Borrow & Return Books</h3>
+
+@if (!string.IsNullOrEmpty(statusMessage))
+{
+    <div class="alert alert-info">@statusMessage</div>
+}
+
+<div class="card p-3 mb-4">
+    <h5>Borrow a Book</h5>
+    <div class="row g-2">
+        <div class="col">
+            <label class="form-label">User</label>
+            <select class="form-select" @bind="selectedBorrowUserId">
+                <option value="0">-- Select User --</option>
+                @foreach (var user in LibraryService.Users)
+                {
+                    <option value="@user.Id">@user.Name (@user.Email)</option>
+                }
+            </select>
+        </div>
+        <div class="col">
+            <label class="form-label">Available Book</label>
+            <select class="form-select" @bind="selectedBorrowBookId">
+                <option value="0">-- Select Book --</option>
+                @foreach (var book in GetAvailableBooks())
+                {
+                    <option value="@book.Id">@book.Title by @book.Author (ISBN: @book.ISBN)</option>
+                }
+            </select>
+        </div>
+        <div class="col-auto align-self-end">
+            <button class="btn btn-primary" @onclick="HandleBorrow">Borrow Book</button>
+        </div>
+    </div>
+</div>
+
+<div class="card p-3">
+    <h5>Return Borrowed Books</h5>
+    <div class="mb-3">
+        <label class="form-label">Select User to View Borrowed Books</label>
+        <select class="form-select" @bind="selectedReturnUserId">
+            <option value="0">-- Select User --</option>
+            @foreach (var user in LibraryService.Users)
+            {
+                <option value="@user.Id">@user.Name</option>
+            }
+        </select>
+    </div>
+
+    @if (selectedReturnUserId != 0)
+    {
+        var borrowed = GetBorrowedBooksForUser(selectedReturnUserId);
+        @if (borrowed.Count == 0)
+        {
+            <p class="text-muted">This user has no borrowed books.</p>
+        }
+        else
+        {
+            <ul class="list-group">
+                @foreach (var book in borrowed)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span><strong>@book.Title</strong> by @book.Author (ISBN: @book.ISBN)</span>
+                        <button class="btn btn-sm btn-success" @onclick="() => HandleReturn(book.Id)">Return</button>
+                    </li>
+                }
+            </ul>
+        }
+    }
+</div>
+
+@code {
+    private int selectedBorrowUserId;
+    private int selectedBorrowBookId;
+    private int selectedReturnUserId;
+    private string statusMessage = "";
+
+    private IEnumerable<Book> GetAvailableBooks()
+    {
+        var borrowedIds = LibraryService.BorrowedBooks.Values
+            .SelectMany(list => list)
+            .Select(b => b.Id)
+            .ToHashSet();
+
+        return LibraryService.Books.Where(b => !borrowedIds.Contains(b.Id));
+    }
+
+    private List<Book> GetBorrowedBooksForUser(int userId)
+    {
+        return LibraryService.BorrowedBooks.TryGetValue(userId, out var list) ? list : new List<Book>();
+    }
+
+    private void HandleBorrow()
+    {
+        if (selectedBorrowUserId == 0 || selectedBorrowBookId == 0)
+        {
+            statusMessage = "Please select both a user and a book.";
+            return;
+        }
+
+        bool success = LibraryService.BorrowBook(selectedBorrowUserId, selectedBorrowBookId);
+        statusMessage = success ? "Book borrowed successfully." : "Failed to borrow book.";
+        selectedBorrowBookId = 0;
+    }
+
+    private void HandleReturn(int bookId)
+    {
+        LibraryService.ReturnBook(selectedReturnUserId, bookId);
+        statusMessage = "Book returned successfully.";
+    }
+}
