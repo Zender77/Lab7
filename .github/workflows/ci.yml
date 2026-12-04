@@ -22,10 +22,10 @@ jobs:
           9.0.x
 
     - name: Restore dependencies
-      run: dotnet restore "Blazor Lab Starter Code.sln"
+      run: dotnet restore LibraryBlazorApp.Tests/LibraryBlazorApp.Tests.csproj
 
-    - name: Build solution
-      run: dotnet build "Blazor Lab Starter Code.sln" --no-restore --configuration Release
+    - name: Build project and tests
+      run: dotnet build LibraryBlazorApp.Tests/LibraryBlazorApp.Tests.csproj --no-restore --configuration Release
 
     - name: Run MSTest unit tests
-      run: dotnet test "Blazor Lab Starter Code.sln" --no-build --configuration Release --verbosity normal
+      run: dotnet test LibraryBlazorApp.Tests/LibraryBlazorApp.Tests.csproj --no-build --configuration Release --verbosity normal
